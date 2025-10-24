@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <title>Dibu Hub - Key Liberada!</title>
+    <style>
+        body { font-family: Arial; background: #1a1a1a; color: white; text-align: center; padding: 50px; }
+        #key { font-size: 24px; background: #333; padding: 10px; border-radius: 5px; color: #00ff00; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>🎉 Parabéns! Você passou pela verificação do Linkvertise!</h1>
+    <p>Sua key exclusiva pro Dibu Hub (válida por 24 horas):</p>
+    <div id="key">Carregando...</div>
+    <br>
+    <button onclick="copiarKey()">Copiar Key</button>
+    <p id="aviso">Cole no hub e divirta-se! Expira em 24h — gere uma nova depois.</p>
+
+    <script>
+        // Validação anti-bypass do Linkvertise (substitua 'SEU_TOKEN_API' pelo seu token do dashboard)
+        const urlParams = new URLSearchParams(window.location.search);
+        const hash = urlParams.get('hash'); // Token enviado pelo Linkvertise
+        const apiKey = 'SEU_TOKEN_API_DO_LINKVERTISE'; // Pegue no dashboard > Settings > Anti-Bypassing
+
+        if (!hash) {
+            document.body.innerHTML = '<h1>Erro: Acesse via Linkvertise primeiro!</h1>';
+        } else {
+            // Verifica o token via API do Linkvertise (exemplo; ajuste pro seu)
+            fetch(`https://publisher.linkvertise.com/api/v1/verify?hash=${hash}&api=${apiKey}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.valid) {
+                        // Gera key aleatória (8 dígitos numéricos, como "1702" mas random)
+                        const keyAleatoria = Math.floor(1000 + Math.random() * 9000).toString();
+                        document.getElementById('key').innerText = keyAleatoria;
+
+                        // Envia pro backend pra validar/expirar em 24h (veja Passo 3)
+                        fetch('https://seu-backend-gratis.com/gerar-key', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ key: keyAleatoria, expiresIn: 24 * 60 * 60 }) // 24h em segundos
+                        }).then(() => console.log('Key salva no backend!'));
+                    } else {
+                        document.body.innerHTML = '<h1>Token inválido — refaça a verificação!</h1>';
+                    }
+                }).catch(() => {
+                    document.body.innerHTML = '<h1>Erro na verificação. Tente novamente.</h1>';
+                });
+        }
+
+        function copiarKey() {
+            const key = document.getElementById('key').innerText;
+            navigator.clipboard.writeText(key).then(() => {
+                alert('Key copiada! Cole no Dibu Hub.');
+            });
+        }
+    </script>
+</body>
+</html>
